@@ -1,0 +1,2831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>E5 Posting Calendar · 90-day operational planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14181C;
+    --ink-soft: #3B434B;
+    --mute: #6A737B;
+    --rule: #E2E5E8;
+    --rule-soft: #EEF0F2;
+    --paper: #FFFFFF;
+    --panel: #F6F7F8;
+    --panel-2: #FAFBFC;
+    --accent: #0F1419;
+    --e5-amber: #F5B82C;
+    --e5-amber-soft: #FFF4DC;
+    --e5-amber-hover: #D89E0F;
+    --e5-amber-bright: #FFC857;
+    --e5-orange: #FF6B35;
+    --e5-orange-soft: #FFE0D2;
+    --amber: #B86E00;
+    --amber-soft: #FFF4E0;
+
+    /* Per-theme accent colors (E5 pillars) */
+    --t1: #F5B82C; --t1-soft: #FFF4DC;   /* Financial Incentive (scheduled) */
+    --t2: #2E7D54; --t2-soft: #EAF4EF;   /* Environmental Drive (scheduled) */
+    --t3: #1A6B7A; --t3-soft: #E5F2F4;   /* Competitive Edge (scheduled) */
+    --t4: #5D3B7A; --t4-soft: #ECE5F2;   /* Regulatory Compliance (scheduled) */
+    --t5: #B86E00; --t5-soft: #FFF4E0;   /* Operational Economics (scheduled) */
+    --t6: #FF6B35; --t6-soft: #FFE0D2;   /* Execution Proof (triggered) */
+    --t7: #0F1419; --t7-soft: #E0E2E4;   /* Industry Voice (triggered) */
+  }
+
+  * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #B0B6BC #EEF0F2; }
+  html::-webkit-scrollbar { width: 12px; }
+  html::-webkit-scrollbar-track { background: #EEF0F2; }
+  html::-webkit-scrollbar-thumb { background: #B0B6BC; border-radius: 6px; border: 2px solid #EEF0F2; }
+  html::-webkit-scrollbar-thumb:hover { background: #8A929A; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--panel-2);
+    color: var(--ink);
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ====== TOP BAR ====== */
+  header.top {
+    background: var(--accent);
+    color: white;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--e5-amber);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  header.top .brand { display: flex; align-items: baseline; gap: 18px; }
+  header.top .product {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--e5-amber);
+    font-weight: 800;
+  }
+  header.top .name { font-size: 16px; font-weight: 700; }
+  header.top .sub { font-size: 12px; color: rgba(255,255,255,0.55); }
+
+  header.top .month-nav {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 4px;
+  }
+  header.top .month-nav button {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 4px;
+    transition: background 0.12s;
+  }
+  header.top .month-nav button:hover { background: rgba(255,255,255,0.1); }
+  header.top .month-nav .label {
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 160px;
+    text-align: center;
+    letter-spacing: 0.01em;
+  }
+  header.top .today-btn {
+    background: var(--e5-amber);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    transition: background 0.12s;
+  }
+  header.top .today-btn:hover { background: var(--e5-amber-hover); }
+
+  /* ====== SYNC INDICATOR ====== */
+  header.top .sync {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  header.top .sync.local {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.55);
+  }
+  header.top .sync.synced {
+    background: rgba(46, 125, 84, 0.18);
+    color: #6EE7B7;
+  }
+  header.top .sync.syncing {
+    background: rgba(245, 184, 44, 0.18);
+    color: var(--e5-amber);
+  }
+  header.top .sync.offline {
+    background: rgba(224, 98, 30, 0.18);
+    color: #FCA776;
+  }
+
+  header.top .view-toggle {
+    display: flex; gap: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  header.top .view-toggle button {
+    background: transparent; color: rgba(255,255,255,0.7);
+    border: none; padding: 8px 14px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    transition: background 0.12s, color 0.12s;
+  }
+  header.top .view-toggle button:hover { color: white; }
+  header.top .view-toggle button.active { background: var(--e5-amber); color: white; }
+
+  /* ====== LAYOUT ====== */
+  .layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ====== SIDEBAR ====== */
+  aside.controls {
+    background: white;
+    border-right: 1.5px solid var(--rule);
+    padding: 22px 20px 32px 20px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  aside.controls .section-title {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--e5-amber);
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  aside.controls .section-title .pill {
+    background: var(--e5-amber);
+    color: white;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+  aside.controls .section {
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  aside.controls .section:last-child { border-bottom: none; }
+
+  aside.controls .field { margin-bottom: 10px; }
+  aside.controls label.fl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  aside.controls select, aside.controls input[type=number] {
+    width: 100%;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    background: white;
+    color: var(--ink);
+  }
+  aside.controls select:focus, aside.controls input[type=number]:focus {
+    outline: none; border-color: var(--e5-amber);
+  }
+
+  /* Triggered events queue */
+  .triggered-queue { display: flex; flex-direction: column; gap: 5px; }
+  .triggered-add {
+    display: flex; align-items: center; gap: 8px;
+    background: white;
+    border: 1.5px dashed var(--rule);
+    color: var(--ink-soft);
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    transition: border 0.12s, color 0.12s, background 0.12s;
+    width: 100%;
+  }
+  .triggered-add:hover { border-color: var(--e5-amber); color: var(--e5-amber); background: var(--e5-amber-soft); }
+  .triggered-add .plus { font-size: 16px; font-weight: 700; color: var(--e5-amber); }
+  .triggered-add .dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .triggered-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .triggered-list-empty { font-size: 11.5px; color: var(--mute); font-style: italic; padding: 6px 4px; }
+  .triggered-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    background: var(--panel-2);
+    border-left: 3px solid var(--e5-amber);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .triggered-item:hover { background: var(--e5-amber-soft); }
+  .triggered-item .date { font-weight: 700; color: var(--ink); flex-shrink: 0; }
+  .triggered-item .meta { color: var(--ink-soft); }
+  .triggered-item .remove {
+    margin-left: auto; background: transparent; border: none;
+    color: var(--mute); font-size: 14px; padding: 0 4px;
+  }
+  .triggered-item .remove:hover { color: var(--e5-amber); }
+
+  /* Theme filter */
+  .theme-list { display: flex; flex-direction: column; gap: 4px; }
+  .theme-list label.theme-check {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 5px 7px;
+    border-radius: 4px;
+    transition: background 0.1s;
+  }
+  .theme-list label.theme-check:hover { background: var(--rule-soft); }
+  .theme-list input[type=checkbox] { accent-color: var(--e5-amber); cursor: pointer; }
+  .theme-list .theme-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .theme-list .behavior-tag {
+    margin-left: auto;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--mute);
+  }
+  .theme-list .behavior-tag.triggered { color: var(--e5-amber); }
+
+  /* Stats block */
+  .stats {
+    background: var(--accent);
+    color: white;
+    padding: 12px 14px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+  .stats .stat-line {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 3px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .stats .stat-line strong { color: var(--e5-amber); font-weight: 700; }
+  .warning {
+    background: var(--amber-soft);
+    border-left: 3px solid var(--amber);
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-top: 8px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* Locked content (5 layers) */
+  .layers { display: flex; flex-direction: column; gap: 8px; }
+  .layer-card {
+    background: var(--panel-2);
+    border-radius: 4px;
+    padding: 9px 12px;
+    border-left: 3px solid var(--rule);
+    font-size: 11.5px;
+  }
+  .layer-card.l1 { border-left-color: var(--e5-amber); }
+  .layer-card.l2 { border-left-color: var(--accent); }
+  .layer-card.l3 { border-left-color: var(--amber); }
+  .layer-card.l4 { border-left-color: var(--mute); background: var(--rule-soft); }
+  .layer-card.l5 { border-left-color: var(--t2); }
+  .layer-card .lk {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--mute);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .layer-card .lt {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .layer-card .ldesc { font-size: 11px; color: var(--ink-soft); line-height: 1.45; }
+  .layer-card .lmeta { font-size: 10px; color: var(--mute); margin-top: 4px; font-style: italic; }
+
+  /* Reset */
+  button.reset {
+    width: 100%;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--mute);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: border 0.12s, color 0.12s;
+  }
+  button.reset:hover { border-color: var(--e5-amber); color: var(--e5-amber); }
+
+  /* ====== MAIN CALENDAR ====== */
+  main.cal-main {
+    padding: 24px 28px 60px 28px;
+    max-width: 1100px;
+  }
+
+  .weekday-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .weekday-header .wd {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .weekday-header .wd.weekend { color: var(--mute); opacity: 0.5; }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .day-cell {
+    background: white;
+    border: 1.5px solid var(--rule);
+    border-radius: 5px;
+    min-height: 108px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: background 0.12s, border 0.12s;
+    cursor: pointer;
+  }
+  .day-cell:hover { background: var(--panel); border-color: #BFC4CA; }
+  .day-cell.other-month { opacity: 0.35; background: var(--panel-2); cursor: default; }
+  .day-cell.other-month:hover { background: var(--panel-2); border-color: var(--rule); }
+  .day-cell.today {
+    border-color: var(--e5-amber);
+    border-width: 2px;
+    box-shadow: 0 0 0 2px var(--e5-amber-soft);
+  }
+  .day-cell.weekend { background: var(--panel-2); }
+  .day-cell.weekend:hover { background: var(--rule-soft); }
+
+  .day-cell .dn {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: right;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .day-cell.today .dn { color: var(--e5-amber); }
+  .day-cell.other-month .dn { color: var(--mute); font-weight: 500; }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 3px;
+    cursor: pointer;
+    line-height: 1.2;
+    overflow: hidden;
+    transition: filter 0.12s, transform 0.12s;
+  }
+  .chip:hover { filter: brightness(1.1); transform: translateX(1px); }
+  .chip.dimmed { opacity: 0.22; }
+  .chip .cnum {
+    font-weight: 800;
+    background: rgba(255,255,255,0.25);
+    padding: 0 4px;
+    border-radius: 2px;
+    font-size: 9.5px;
+    flex-shrink: 0;
+  }
+  .chip .cname {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip .csp {
+    background: white;
+    color: var(--e5-amber);
+    font-size: 8px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .chip .ctrust {
+    display: flex; gap: 2px;
+    flex-shrink: 0;
+  }
+  .chip .ctrust span {
+    background: rgba(255,255,255,0.35);
+    border-radius: 50%;
+    width: 12px; height: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+    color: white;
+  }
+  .chip-t1 { background: var(--t1); }
+  .chip-t2 { background: var(--t2); }
+  .chip-t3 { background: var(--t3); }
+  .chip-t4 { background: var(--t4); }
+  .chip-t5 { background: var(--t5); }
+
+  /* Quarterly anchor banner (above calendar grid) */
+  .quarter-banner {
+    background: linear-gradient(135deg, var(--accent) 0%, #2A2C3D 100%);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    border-left: 4px solid var(--e5-amber);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .quarter-banner .qb-q-tag {
+    background: var(--e5-amber);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .quarter-banner .qb-content { flex: 1; }
+  .quarter-banner .qb-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .quarter-banner .qb-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .quarter-banner .qb-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.4;
+  }
+
+  /* Theme alternatives row in the detail panel */
+  .theme-alternatives {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .theme-alternatives .alt-label {
+    font-size: 10px;
+    color: var(--mute);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .theme-alternatives .alt-chip {
+    background: var(--rule-soft);
+    border: 1.5px solid var(--rule);
+    color: var(--ink);
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s, background 0.12s;
+    font-family: inherit;
+  }
+  .theme-alternatives .alt-chip:hover {
+    border-color: var(--e5-amber);
+    color: var(--e5-amber);
+    background: var(--e5-amber-soft);
+  }
+  .theme-alternatives .alt-chip.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    cursor: default;
+  }
+  .theme-alternatives .alt-chip .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Skipped slot ghost: shown when a scheduled post was skipped.
+     Click to restore. */
+  .chip.chip-ghost {
+    background: transparent !important;
+    color: var(--mute) !important;
+    border: 1.5px dashed var(--mute);
+    text-decoration: line-through;
+    cursor: pointer;
+    font-weight: 500;
+    opacity: 0.7;
+    transition: opacity 0.12s, border-color 0.12s, color 0.12s, background 0.12s;
+  }
+  .chip.chip-ghost:hover {
+    opacity: 1;
+    border-color: var(--e5-amber);
+    color: var(--e5-amber) !important;
+    background: var(--e5-amber-soft) !important;
+    text-decoration: none;
+  }
+  .chip.chip-ghost .cnum {
+    background: var(--mute);
+    color: white;
+  }
+  .chip.chip-ghost:hover .cnum {
+    background: var(--e5-amber);
+  }
+  .chip.chip-ghost .ghost-icon {
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 2px;
+    color: var(--mute);
+  }
+  .chip.chip-ghost:hover .ghost-icon {
+    color: var(--e5-amber);
+  }
+
+  .day-actions {
+    position: absolute;
+    top: 4px; left: 6px;
+    display: flex;
+    gap: 3px;
+    z-index: 4;
+  }
+  .day-actions button {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: white;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    opacity: 0.45;
+  }
+  .day-cell:hover .day-actions button { opacity: 1; }
+  .day-actions button:hover {
+    background: var(--e5-amber);
+    color: white;
+    border-color: var(--e5-amber);
+  }
+  .day-actions .day-remove:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .day-actions .day-remove[disabled] {
+    cursor: not-allowed;
+    opacity: 0.2;
+  }
+  .day-actions .day-remove[disabled]:hover {
+    background: white;
+    color: var(--mute);
+    border-color: var(--rule);
+  }
+  .day-cell.other-month .day-actions { display: none; }
+
+  .day-remove-popup {
+    position: absolute;
+    top: 28px; left: 4px; right: 4px;
+    background: white;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(20,24,28,0.18);
+    padding: 8px 8px 6px 8px;
+    z-index: 30;
+    display: none;
+    max-width: 240px;
+  }
+  .day-remove-popup.open { display: block; }
+  .day-remove-popup .rp-title {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--mute);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .day-remove-popup .rp-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    border-left: 3px solid var(--rule);
+    background: var(--panel-2);
+    margin-bottom: 3px;
+    color: var(--ink);
+  }
+  .day-remove-popup .rp-item.scheduled { border-left-color: var(--accent); }
+  .day-remove-popup .rp-item.triggered { border-left-color: var(--t2); }
+  .day-remove-popup .rp-item.spotlight { border-left-color: var(--e5-amber); }
+  .day-remove-popup .rp-item .rp-meta {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .day-remove-popup .rp-item button {
+    border: none;
+    background: transparent;
+    color: var(--e5-amber);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .day-remove-popup .rp-item button:hover { color: var(--e5-amber-hover); text-decoration: underline; }
+  .day-remove-popup .rp-item.spotlight button {
+    color: var(--mute);
+    cursor: not-allowed;
+  }
+  .day-remove-popup .rp-item.spotlight button:hover {
+    color: var(--mute);
+    text-decoration: none;
+  }
+  .day-remove-popup .rp-hint {
+    font-size: 10px;
+    color: var(--mute);
+    margin-top: 6px;
+    line-height: 1.4;
+    padding: 0 2px;
+  }
+
+  /* ====== DETAIL PANEL (right slide-in) ====== */
+  .detail-overlay {
+    position: fixed;
+    top: 0; right: 0;
+    width: 420px;
+    height: 100vh;
+    background: white;
+    border-left: 1.5px solid var(--rule);
+    box-shadow: -8px 0 24px rgba(20,24,28,0.08);
+    transform: translateX(420px);
+    transition: transform 0.22s ease-out;
+    z-index: 100;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .detail-overlay.open { transform: translateX(0); }
+  .detail-header {
+    background: var(--accent);
+    color: white;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid var(--e5-amber);
+  }
+  .detail-header .dh-title {
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .detail-header .dh-date {
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .detail-header .close-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 0;
+  }
+  .detail-header .close-btn:hover { background: rgba(255,255,255,0.2); }
+
+  .detail-body { padding: 20px 22px; }
+  .detail-body .section {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .detail-body .section:last-child { border-bottom: none; }
+  .detail-body .sec-title {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mute);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .detail-body .sec-content { font-size: 13px; color: var(--ink); line-height: 1.5; }
+  .detail-body .sec-content.italic { font-style: italic; color: var(--ink-soft); }
+  .detail-body .theme-strip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .detail-body .trust-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .detail-body .trust-tag {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .detail-body .trust-tag.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .detail-body .trust-tag .letter {
+    background: var(--e5-amber);
+    color: white;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .detail-body .u1way-flag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--amber);
+  }
+  .detail-body .u1way-flag.off {
+    background: var(--rule-soft);
+    color: var(--mute);
+    border-color: var(--rule);
+    font-weight: 500;
+  }
+  .detail-body .body-close-quote {
+    background: var(--e5-amber-soft);
+    border-left: 3px solid var(--e5-amber);
+    padding: 12px 14px;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+    border-radius: 0 3px 3px 0;
+  }
+  .detail-body .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--mute);
+    margin-top: 4px;
+  }
+  .detail-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--rule);
+    background: var(--panel-2);
+    display: flex;
+    gap: 8px;
+  }
+  .detail-footer button {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid var(--rule);
+    background: white;
+    color: var(--ink-soft);
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.12s;
+  }
+  .detail-footer button.danger { color: var(--e5-amber); }
+  .detail-footer button:hover { border-color: var(--e5-amber); color: var(--e5-amber); }
+
+  /* ====== MODAL (add post) ====== */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(20,24,28,0.45);
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    width: 540px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(20,24,28,0.3);
+  }
+  .modal-head {
+    background: var(--accent);
+    color: white;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--e5-amber);
+  }
+  .modal-head .mh-title { font-size: 15px; font-weight: 700; }
+  .modal-head .mh-sub { font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+  .modal-head .close-btn {
+    background: rgba(255,255,255,0.1); border: none; color: white;
+    width: 30px; height: 30px; border-radius: 50%;
+    font-size: 16px; line-height: 0;
+  }
+  .modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+  }
+  .modal-body .field { margin-bottom: 14px; }
+  .modal-body label.fl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .modal-body select, .modal-body input[type=date], .modal-body textarea {
+    width: 100%;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    background: white;
+    color: var(--ink);
+  }
+  .modal-body textarea { resize: vertical; min-height: 60px; }
+  .modal-body select:focus, .modal-body input:focus, .modal-body textarea:focus {
+    outline: none; border-color: var(--e5-amber);
+  }
+  .modal-body .trust-picker {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
+  }
+  .modal-body .trust-pick {
+    cursor: pointer;
+    background: var(--panel);
+    border: 1.5px solid var(--rule);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: all 0.12s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .modal-body .trust-pick:hover { border-color: var(--e5-amber); }
+  .modal-body .trust-pick.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .modal-body .trust-pick .letter {
+    background: var(--e5-amber);
+    color: white;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .modal-body .validation {
+    font-size: 12px;
+    color: var(--e5-amber);
+    margin-top: 6px;
+    background: var(--e5-amber-soft);
+    border-left: 3px solid var(--e5-amber);
+    padding: 8px 10px;
+    border-radius: 0 3px 3px 0;
+    display: none;
+  }
+  .modal-body .validation.show { display: block; }
+  .modal-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--rule);
+    background: var(--panel-2);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .modal-foot button {
+    padding: 9px 18px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+    background: white;
+    color: var(--ink-soft);
+  }
+  .modal-foot button.primary {
+    background: var(--e5-amber);
+    color: white;
+    border-color: var(--e5-amber);
+  }
+  .modal-foot button.primary:hover { background: var(--e5-amber-hover); }
+  .modal-foot button.primary:disabled { background: var(--mute); border-color: var(--mute); cursor: not-allowed; }
+
+  /* ====== THEME VIEW ====== */
+  .theme-section {
+    background: white;
+    border: 1.5px solid var(--rule);
+    border-left: 6px solid var(--e5-amber);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .theme-section.t1 { border-left-color: var(--t1); }
+  .theme-section.t2 { border-left-color: var(--t2); }
+  .theme-section.t3 { border-left-color: var(--t3); }
+  .theme-section.t4 { border-left-color: var(--t4); }
+  .theme-section.t5 { border-left-color: var(--t5); }
+  .theme-section h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: var(--accent);
+  }
+  .theme-section .tmeta {
+    font-size: 11.5px;
+    color: var(--mute);
+    margin-bottom: 12px;
+  }
+  .theme-section .tmeta .count {
+    color: var(--e5-amber);
+    font-weight: 700;
+  }
+  .theme-section .behavior-pill {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    color: var(--ink-soft);
+  }
+  .theme-section .behavior-pill.triggered { color: var(--e5-amber); border-color: var(--e5-amber); }
+  .theme-section .dates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .theme-section .dcard {
+    padding: 9px 11px;
+    background: var(--panel-2);
+    border-radius: 4px;
+    border-left: 3px solid var(--rule);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .theme-section .dcard:hover { background: var(--panel); }
+  .theme-section .dcard .d { font-weight: 700; color: var(--ink); }
+  .theme-section .dcard .dv { color: var(--ink-soft); margin-top: 2px; }
+  .theme-section.dimmed { opacity: 0.35; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Print */
+  @media print {
+    header.top, aside.controls, .detail-overlay, .modal-backdrop { display: none !important; }
+    .layout { display: block; }
+    main.cal-main { padding: 14px; max-width: none; }
+    .day-cell { min-height: 84px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div>
+      <div class="product">E5 Posting Calendar</div>
+      <div class="name">90-day operational planner</div>
+    </div>
+    <div class="sub" id="cadence-meta">E5 LinkedIn · 2/wk · Tue/Thu</div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div id="sync-indicator" class="sync local" title="Sync status">Local only</div>
+    <div class="month-nav">
+      <button id="prev-month" aria-label="Previous month">◀</button>
+      <div class="label" id="month-label">Loading</div>
+      <button id="next-month" aria-label="Next month">▶</button>
+    </div>
+    <div class="view-toggle" role="tablist" aria-label="View mode">
+      <button id="view-grid-btn" class="active" data-view="grid">Calendar</button>
+      <button id="view-theme-btn" data-view="theme">Theme view</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="controls">
+
+    <div class="stats">
+      <div class="stat-line"><span>Window</span> <strong id="stat-window">...</strong></div>
+      <div class="stat-line"><span>This month posts</span> <strong id="stat-count">...</strong></div>
+      <div class="stat-line"><span>Pillars covered</span> <strong id="stat-divs">...</strong></div>
+      <div class="stat-line"><span>Triggered events</span> <strong id="stat-trig">...</strong></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Pillar coverage</h3>
+      <div style="font-size: 11px; color: var(--mute); margin-bottom: 10px; line-height: 1.45;" id="subdivision-tally-hint">All 5 pillars covered this month on E5 LinkedIn.</div>
+      <div id="subdivision-tally" style="display: flex; flex-direction: column; gap: 3px; font-size: 11.5px;"></div>
+      <div style="height: 1px; background: var(--rule-soft); margin: 12px 0;"></div>
+      <div style="font-size: 11px; color: var(--mute); margin-bottom: 8px; line-height: 1.45;">Theme distribution this month.</div>
+      <div id="theme-distribution" style="display: flex; flex-direction: column; gap: 3px; font-size: 11.5px;"></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Triggered events <span class="pill">EVENT-DRIVEN</span></h3>
+      <p style="font-size:11.5px; color:var(--mute); margin: 0 0 10px 0; line-height: 1.45;">Execution Proof and Industry Voice post when real proof or industry news lands (project milestone, contract signed, NEVI state RFP opens, conference coverage, partner announcement).</p>
+
+      <div class="triggered-queue">
+        <button class="triggered-add" id="add-execution-btn">
+          <span class="dot" style="background:var(--t6);"></span>
+          <span>Add Execution Proof post</span>
+          <span class="plus">+</span>
+        </button>
+        <button class="triggered-add" id="add-industry-btn">
+          <span class="dot" style="background:var(--t7);"></span>
+          <span>Add Industry Voice post</span>
+          <span class="plus">+</span>
+        </button>
+      </div>
+
+      <div class="triggered-list" id="triggered-list"></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Theme filter</h3>
+      <div class="theme-list" id="theme-list"></div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Brand-voice principles <span class="pill">LOCKED</span></h3>
+      <div class="layers">
+
+        <div class="layer-card l1">
+          <div class="lk">Brand line</div>
+          <div class="lt">"From Incentive to Energized."</div>
+          <div class="ldesc">Body close on every scheduled post. Replaces the legacy "Energy5, your way" tagline.</div>
+          <div class="lmeta">Approved with Nicholas David (Head of Sales), Colin Mattox (Head of Marketing), Raymond Delfing in Teams, 14 May 2026.</div>
+        </div>
+
+        <div class="layer-card l2">
+          <div class="lk">Buyer-entry pillars</div>
+          <div class="lt">Financial · Environmental · Competitive · Regulatory · Operational</div>
+          <div class="ldesc">The brand line covers every starting point of a client conversation, whatever the motivation is, and drives it to a single outcome: Energized.</div>
+          <div style="margin-top: 8px; font-size: 11px; color: var(--ink-soft); line-height: 1.55;">
+            <div style="margin-bottom: 5px;"><strong>Financial:</strong> rebates, grants, tax credits, NEVI / NJDEP / utility programmes</div>
+            <div style="margin-bottom: 5px;"><strong>Environmental:</strong> carbon targets, ESG commitments, net-zero mandates</div>
+            <div style="margin-bottom: 5px;"><strong>Competitive:</strong> tenant attraction, asset value, leasing / hiring differentiation</div>
+            <div style="margin-bottom: 5px;"><strong>Regulatory:</strong> building codes, state mandates, federal requirements</div>
+            <div style="margin-bottom: 5px;"><strong>Operational:</strong> energy cost reduction, fleet TCO, asset future-proofing</div>
+          </div>
+        </div>
+
+        <div class="layer-card l3">
+          <div class="lk">3 structural moats</div>
+          <div class="lt">Hardware-agnostic · U1 in-house EPC · Programme-fluency on incentives</div>
+          <div class="ldesc">Tesla, ABB, BTC Power, i-Charging, Autel, Loop on the partners page. National construction through U1. NJDEP-class grant capture integrated at design phase.</div>
+        </div>
+
+        <div class="layer-card l4">
+          <div class="lk">Powered by U1 Group signature</div>
+          <div class="lt">In active use on E5 surfaces</div>
+          <div class="ldesc">Applies to E5 today: visible across footer, About, B2B sales decks. Direction: minimises to credits-after-a-movie placement as E5 brand equity self-sustains.</div>
+        </div>
+
+        <div class="layer-card l5">
+          <div class="lk">Execution proves the line</div>
+          <div class="lt">Consistency drives perception, not the line itself</div>
+          <div class="ldesc">We are perceived through execution. Drive incentive not just financially but as a broader term across the 5 dimensions; attract engagement and leads beyond financial rebate.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">State portability</h3>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <button class="reset" id="export-btn" style="border-color: var(--accent); color: var(--accent);">Export state to JSON</button>
+        <button class="reset" id="import-btn">Import state from JSON</button>
+        <input type="file" id="import-file" accept="application/json" style="display: none;" />
+      </div>
+      <div style="font-size: 10px; color: var(--mute); margin-top: 6px; line-height: 1.45;">Save your work outside browser cache. Restore on a fresh open or different machine. State lives in localStorage by default; cache clear destroys it.</div>
+    </div>
+
+    <div class="section" style="border-bottom: none; padding-bottom: 0;">
+      <button class="reset" id="reset-btn">Reset all selections</button>
+    </div>
+
+  </aside>
+
+  <main class="cal-main">
+    <section id="view-grid" class="view active">
+      <div class="quarter-banner" id="quarter-banner">
+        <div class="qb-q-tag" id="qb-q-tag">Q3</div>
+        <div class="qb-content">
+          <div class="qb-eyebrow">Quarterly anchor theme</div>
+          <div class="qb-label" id="qb-label">From Incentive to Energized · DCFC Phase 1 Launch</div>
+          <div class="qb-desc" id="qb-desc">Track A live; DCFC Month 1 focus; brand voice in market</div>
+        </div>
+      </div>
+      <div class="weekday-header" id="weekday-header"></div>
+      <div class="month-grid" id="month-grid"></div>
+    </section>
+    <section id="view-theme" class="view"></section>
+  </main>
+
+</div>
+
+<!-- Detail panel -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-header">
+    <div>
+      <div class="dh-title" id="dh-title">...</div>
+      <div class="dh-date" id="dh-date">...</div>
+    </div>
+    <button class="close-btn" id="detail-close" aria-label="Close">✕</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+  <div class="detail-footer" id="detail-footer"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="mh-title" id="modal-title">...</div>
+        <div class="mh-sub" id="modal-sub">...</div>
+      </div>
+      <button class="close-btn" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button id="modal-cancel">Cancel</button>
+      <button class="primary" id="modal-save">Add post</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase Realtime Database SDK (compat namespace; no module bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+
+<script>
+// DATA
+
+// Brand-specific config. Replace this block to template the calendar to another brand.
+const BRAND_CONFIG = {
+  brand: {
+    id: 'e5',
+    name: 'Energy 5',
+    fullName: 'Energy 5',
+    bodySignature: "From Incentive to Energized."
+  },
+  window: {
+    anchorDate: new Date(2026, 5, 22), // Mon 22 Jun 2026 (paid stack Day 1 launch per playbook)
+    days: 90
+  },
+  storageKey: 'e5-calendar-state-v2',
+  cadence: {
+    label: '2/wk · Tue/Thu',
+    tuesdayRotation: ['financial', 'competitive', 'operational'],
+    thursdayRotation: ['environmental', 'regulatory']
+  },
+  // E5 has no subdivisions. The "units" are the 5 buyer-entry dimensions
+  // (locked May 14 brand-line approval). Each unit maps 1:1 to its dimensional
+  // theme: financial→T1, environmental→T2, competitive→T3, regulatory→T4,
+  // operational→T5.
+  units: [
+    { id: 'financial',     name: 'Financial Incentive',   abbr: 'FI' },
+    { id: 'environmental', name: 'Environmental Drive',   abbr: 'EN' },
+    { id: 'competitive',   name: 'Competitive Edge',      abbr: 'CE' },
+    { id: 'regulatory',    name: 'Regulatory Compliance', abbr: 'RG' },
+    { id: 'operational',   name: 'Operational Economics', abbr: 'OP' }
+  ],
+  themes: [
+    { id: 't1', num: 1, name: 'Financial Incentive',   behavior: 'scheduled', scope: 'dimensional', tagline: 'Incentive captured.',          trustLine: '', u1Way: false },
+    { id: 't2', num: 2, name: 'Environmental Drive',   behavior: 'scheduled', scope: 'dimensional', tagline: 'Energized for net-zero.',     trustLine: '', u1Way: false },
+    { id: 't3', num: 3, name: 'Competitive Edge',      behavior: 'scheduled', scope: 'dimensional', tagline: 'Energized assets attract.',   trustLine: '', u1Way: false },
+    { id: 't4', num: 4, name: 'Regulatory Compliance', behavior: 'scheduled', scope: 'dimensional', tagline: 'Energized for mandates.',     trustLine: '', u1Way: false },
+    { id: 't5', num: 5, name: 'Operational Economics', behavior: 'scheduled', scope: 'dimensional', tagline: 'Energized economics.',        trustLine: '', u1Way: false },
+    { id: 't6', num: 6, name: 'Execution Proof',       behavior: 'triggered', scope: 'cross',       tagline: 'From paper to field.',        trustLine: '', u1Way: false },
+    { id: 't7', num: 7, name: 'Industry Voice',        behavior: 'triggered', scope: 'cross',       tagline: 'From Incentive to Energized.', trustLine: '', u1Way: false }
+  ],
+  unitDefaultTheme: {
+    financial:     't1',
+    environmental: 't2',
+    competitive:   't3',
+    regulatory:    't4',
+    operational:   't5'
+  },
+  // Alternatives let the writer swap to a related dimension when the default
+  // angle does not have content. All maintain From Incentive to Energized
+  // brand-voice integrity.
+  unitThemeAlternatives: {
+    financial:     ['t3', 't5'],
+    environmental: ['t4', 't2'],
+    competitive:   ['t1', 't3'],
+    regulatory:    ['t2', 't4'],
+    operational:   ['t1', 't5']
+  },
+  rotationOrder: ['financial', 'environmental', 'competitive', 'regulatory', 'operational'],
+  // E5 has no tier framework; all 5 dimensions are equal status.
+  tierFramework: {
+    enabled: false,
+    careerEligibleTiers: [],
+    u1WayEligibleTiers: [],
+    spotlightExcludedTiers: []
+  },
+  // No activation gates for E5; all 5 dimensions are live from Day 1.
+  activationGates: [],
+  // No TRUST values for E5 (TRUST is U1-specific brand framework).
+  trustValues: [],
+  quarterlyAnchors: [
+    { months: [5, 6, 7],  q: 'Q3', label: 'From Incentive to Energized · DCFC Phase 1 Launch',  desc: 'Track A live; DCFC Month 1 (fleet + retail/hospitality/travel-centers); brand voice in market' },
+    { months: [8, 9, 10], q: 'Q4', label: 'DCFC Adjacency Expansion · Track B Build',           desc: 'DCFC adjacency vertical (Month 2); future-phase nurture + attribution scoping' },
+    { months: [11, 0, 1], q: 'Q1', label: 'Phase 1 Read · Best-performing DCFC vertical',       desc: 'Months 4-6 measurement window; warmed-vs-cold cohort read' },
+    { months: [2, 3, 4],  q: 'Q2', label: 'Phase 2 Scale · L2 segments if DCFC validated',      desc: 'Multifamily / Workplace / Hospitality L2 expansion if Phase 1 uplift holds' }
+  ]
+};
+
+// Aliases for readability; reflect any BRAND_CONFIG changes automatically.
+const DIVISIONS = BRAND_CONFIG.units;
+const THEMES = BRAND_CONFIG.themes;
+const DIVISION_DEFAULT_THEME = BRAND_CONFIG.unitDefaultTheme;
+const DIVISION_THEME_ALTERNATIVES = BRAND_CONFIG.unitThemeAlternatives;
+const ROTATION_ORDER = BRAND_CONFIG.rotationOrder;
+const TRUST_VALUES = BRAND_CONFIG.trustValues;
+const BODY_SIGNATURE = BRAND_CONFIG.brand.bodySignature;
+const QUARTERLY_ANCHORS = BRAND_CONFIG.quarterlyAnchors;
+const CAREER_ELIGIBLE_TIERS = BRAND_CONFIG.tierFramework.careerEligibleTiers;
+const U1WAY_ELIGIBLE_TIERS = BRAND_CONFIG.tierFramework.u1WayEligibleTiers;
+
+function getQuarterlyAnchorFor(date) {
+  const monthIdx = date.getMonth();
+  return QUARTERLY_ANCHORS.find(q => q.months.includes(monthIdx)) || QUARTERLY_ANCHORS[0];
+}
+
+// STATE
+
+const DEFAULT_STATE = {
+  view: 'grid',
+  currentMonth: null, // ISO 'YYYY-MM'; null = today's month
+  spot1Div: '', spot1Uplift: 2,
+  spot2Div: '', spot2Uplift: 2,
+  themes: { t1: true, t2: true, t3: true, t4: true, t5: true },
+  triggeredEvents: [], // [{id, date(ISO), themeId, divisionId, trustLine, note}]
+  slotOverrides: {},   // { 'YYYY-MM-DD': { themeId, note } } per-slot edits
+};
+
+// ============================================================
+// SYNC: FIREBASE REALTIME DATABASE
+// To enable cross-device sync, paste your Firebase config below.
+// Get it from Firebase Console -> Project Settings -> Web App.
+// Until databaseURL is set, the calendar runs in local-only mode
+// (localStorage on whatever browser opens it).
+// ============================================================
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDol_MkErJraziyQZhKW6e7GSo6IlOvNcg',
+  authDomain: 'e5-calendar.firebaseapp.com',
+  databaseURL: 'https://e5-calendar-default-rtdb.firebaseio.com',
+  projectId: 'e5-calendar',
+  storageBucket: 'e5-calendar.firebasestorage.app',
+  messagingSenderId: '862933779795',
+  appId: '1:862933779795:web:f596d50af9fd40a9328da6'
+};
+const FIREBASE_PATH = 'calendars/e5-prod-x9Kp2Lm7nQ/state';
+const SYNC_DEBOUNCE_MS = 800;
+let firebaseRef = null;
+let firebaseReady = false;
+let lastWriteMs = 0;
+let saveTimer = null;
+
+function mergeIntoState(incoming) {
+  const merged = { ...structuredClone(DEFAULT_STATE), ...(incoming || {}) };
+  if (!Array.isArray(merged.triggeredEvents)) merged.triggeredEvents = [];
+  if (typeof merged.slotOverrides !== 'object' || merged.slotOverrides === null) merged.slotOverrides = {};
+  if (typeof merged.spotlightOverrides !== 'object' || merged.spotlightOverrides === null) merged.spotlightOverrides = {};
+  delete merged._editedAt; // internal sync timestamp, never used by UI
+  return merged;
+}
+
+function loadState() {
+  // Start from localStorage cache so the first paint is instant.
+  // If Firebase is configured, its listener will overwrite with cloud state.
+  try {
+    const raw = localStorage.getItem(BRAND_CONFIG.storageKey);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return mergeIntoState(JSON.parse(raw));
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  // Local cache write — instant, always.
+  try { localStorage.setItem(BRAND_CONFIG.storageKey, JSON.stringify(state)); } catch (e) {}
+  // Firebase write — debounced, only when configured + connected.
+  if (!firebaseRef || !firebaseReady) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  updateSyncIndicator('syncing');
+  saveTimer = setTimeout(() => {
+    const ts = Date.now();
+    lastWriteMs = ts;
+    const payload = { ...state, _editedAt: ts };
+    firebaseRef.set(payload)
+      .then(() => updateSyncIndicator('synced'))
+      .catch((err) => { console.error('Firebase write failed:', err); updateSyncIndicator('offline'); });
+  }, SYNC_DEBOUNCE_MS);
+}
+
+function updateSyncIndicator(status) {
+  const el = document.getElementById('sync-indicator');
+  if (!el) return;
+  el.classList.remove('local', 'synced', 'syncing', 'offline');
+  if (status === 'synced') {
+    el.classList.add('synced');
+    el.textContent = 'Synced · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } else if (status === 'syncing') {
+    el.classList.add('syncing');
+    el.textContent = 'Syncing…';
+  } else if (status === 'offline') {
+    el.classList.add('offline');
+    el.textContent = 'Offline · local only';
+  } else {
+    el.classList.add('local');
+    el.textContent = 'Local only';
+  }
+}
+
+function initFirebase() {
+  if (!FIREBASE_CONFIG.databaseURL) {
+    // Not configured. Calendar runs in local-only mode.
+    updateSyncIndicator('local');
+    return;
+  }
+  if (typeof firebase === 'undefined') {
+    console.warn('Firebase SDK failed to load. Falling back to local-only.');
+    updateSyncIndicator('offline');
+    return;
+  }
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseRef = firebase.database().ref(FIREBASE_PATH);
+    updateSyncIndicator('syncing');
+    firebaseRef.on('value', (snapshot) => {
+      const remote = snapshot.val();
+      firebaseReady = true;
+      if (!remote) {
+        // Empty cloud. Push our local (or default) state up as the seed.
+        const ts = Date.now();
+        lastWriteMs = ts;
+        firebaseRef.set({ ...state, _editedAt: ts })
+          .then(() => updateSyncIndicator('synced'))
+          .catch((err) => { console.error('Firebase seed failed:', err); updateSyncIndicator('offline'); });
+        return;
+      }
+      // Skip our own echo (same or older timestamp than our last write).
+      const remoteTs = remote._editedAt || 0;
+      if (remoteTs && remoteTs <= lastWriteMs) {
+        updateSyncIndicator('synced');
+        return;
+      }
+      // Apply remote state and re-render.
+      state = mergeIntoState(remote);
+      lastWriteMs = remoteTs;
+      try { localStorage.setItem(BRAND_CONFIG.storageKey, JSON.stringify(state)); } catch (e) {}
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof populateDivisionSelects === 'function') populateDivisionSelects();
+      if (typeof renderThemeFilter === 'function') renderThemeFilter();
+      updateSyncIndicator('synced');
+    }, (err) => {
+      console.error('Firebase read failed:', err);
+      updateSyncIndicator('offline');
+    });
+  } catch (e) {
+    console.error('Firebase init failed:', e);
+    updateSyncIndicator('offline');
+  }
+}
+
+let state = loadState();
+// Fire Firebase init once DOM is ready (so the indicator element exists).
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFirebase);
+} else {
+  initFirebase();
+}
+
+// DATE HELPERS
+
+function startOfDay(d) { const n = new Date(d); n.setHours(0,0,0,0); return n; }
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function isoDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function isoMonth(d) {
+  if (typeof d === 'string') return d.slice(0,7);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function parseISO(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function fmtDate(d) {
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmtDateShort(d) {
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+function fmtMonth(d) {
+  return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+function monthOffset(targetMonthIso, baseMonthIso) {
+  const [ty, tm] = targetMonthIso.split('-').map(Number);
+  const [by, bm] = baseMonthIso.split('-').map(Number);
+  return (ty - by) * 12 + (tm - bm);
+}
+
+// Planning anchor + window length come from BRAND_CONFIG.
+const TODAY = startOfDay(BRAND_CONFIG.window.anchorDate);
+const WINDOW_END = addDays(TODAY, BRAND_CONFIG.window.days);
+const TODAY_MONTH_ISO = isoMonth(TODAY);
+
+function currentMonthDate() {
+  const mi = state.currentMonth || TODAY_MONTH_ISO;
+  const [y, m] = mi.split('-').map(Number);
+  return new Date(y, m-1, 1);
+}
+
+// SLOT GENERATION
+
+// Counts Tue/Thu slots in `monthIso` that fall within the window.
+function countSlotsInMonth(monthIso) {
+  const [y, m] = monthIso.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  let count = 0;
+  for (let day = 1; day <= lastDay; day++) {
+    const cur = new Date(y, m-1, day);
+    if (cur < TODAY || cur >= WINDOW_END) continue;
+    const dow = cur.getDay();
+    if (dow === 2 || dow === 4) count++;
+  }
+  return count;
+}
+
+// Counts Tuesdays in [TODAY, date), used to rotate through the Tue value-
+// driver dimensions (Financial / Competitive / Operational).
+function countTuesdaysFromAnchorBefore(date) {
+  let count = 0;
+  for (let d = new Date(TODAY); d < date; d = addDays(d, 1)) {
+    if (d.getDay() === 2) count++;
+  }
+  return count;
+}
+
+// Counts Thursdays in [TODAY, date), used to rotate through the Thu context
+// dimensions (Environmental / Regulatory).
+function countThursdaysFromAnchorBefore(date) {
+  let count = 0;
+  for (let d = new Date(TODAY); d < date; d = addDays(d, 1)) {
+    if (d.getDay() === 4) count++;
+  }
+  return count;
+}
+
+// Returns the rotated division ID queue for the given month. The queue uses
+// the interleaved ROTATION_ORDER (no consecutive telecom divisions) and shifts
+// across months so divisions skipped in a short month (e.g., anchor month if
+// it has fewer than 8 Wed/Fri slots) get priority next month.
+//
+// Units flagged with activation gates in BRAND_CONFIG (e.g., Consulting in U1)
+// are excluded from auto-rotation for the first N months from anchor. Units
+// can still be added manually as triggered events in earlier months when a
+// real project lands.
+function getUnitsPausedForMonth(monthsFromAnchor) {
+  const paused = new Set();
+  for (const gate of (BRAND_CONFIG.activationGates || [])) {
+    if (monthsFromAnchor < gate.pausedThroughMonth) {
+      paused.add(gate.unitId);
+    }
+  }
+  return paused;
+}
+
+function getDivisionalQueueForMonth(monthIso) {
+  const monthsFromAnchor = monthOffset(monthIso, TODAY_MONTH_ISO);
+  const paused = getUnitsPausedForMonth(monthsFromAnchor);
+  const queue = ROTATION_ORDER.filter(id => !paused.has(id));
+  if (monthsFromAnchor <= 0) return queue;
+
+  let priorFilled = 0;
+  for (let off = 0; off < monthsFromAnchor; off++) {
+    const checkDate = new Date(TODAY.getFullYear(), TODAY.getMonth() + off, 1);
+    const checkIso = isoMonth(checkDate);
+    const wfSlots = countWedFriSlotsInMonth(checkIso);
+    const priorPaused = getUnitsPausedForMonth(off);
+    const priorQueueLen = ROTATION_ORDER.length - priorPaused.size;
+    priorFilled += Math.min(wfSlots, priorQueueLen);
+  }
+  const rotation = priorFilled % queue.length;
+  return queue.slice(rotation).concat(queue.slice(0, rotation));
+}
+
+// Scheduled posts on E5 LinkedIn page. 2 per week (Tue + Thu). Tuesday
+// rotates through value-driver dimensions (Financial / Competitive /
+// Operational). Thursday rotates through context dimensions (Environmental /
+// Regulatory). Triggered themes (Execution Proof + Industry Voice) overlay
+// when real proof or industry news lands.
+function generateScheduledSlots(monthIso) {
+  if (monthOffset(monthIso, TODAY_MONTH_ISO) < 0) return [];
+  const [y, m] = monthIso.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+
+  const tuDates = [];
+  const thDates = [];
+  for (let day = 1; day <= lastDay; day++) {
+    const cur = new Date(y, m-1, day);
+    if (cur < TODAY || cur >= WINDOW_END) continue;
+    const dow = cur.getDay();
+    if (dow === 2) tuDates.push(cur);
+    else if (dow === 4) thDates.push(cur);
+  }
+
+  const slots = [];
+  const tuRotation = BRAND_CONFIG.cadence.tuesdayRotation;
+  const thRotation = BRAND_CONFIG.cadence.thursdayRotation;
+
+  // Tuesday slots: value-driver dimensions rotating
+  for (const cur of tuDates) {
+    const dateIso = isoDate(cur);
+    const override = state.slotOverrides[dateIso] || {};
+    if (override.skipped) continue;
+    const idx = countTuesdaysFromAnchorBefore(cur);
+    const defaultUnitId = tuRotation[idx % tuRotation.length];
+    const defaultTheme = DIVISION_DEFAULT_THEME[defaultUnitId] || 't1';
+    const themeId = override.themeId || defaultTheme;
+    slots.push(buildSlot({
+      date: dateIso,
+      channel: 'e5-linkedin',
+      divisionId: defaultUnitId,
+      themeId,
+      isSpotlight: false,
+      isTriggered: false,
+      contentNote: override.note || null,
+      trustLineOverride: override.trustLine || ''
+    }));
+  }
+
+  // Thursday slots: context dimensions rotating
+  for (const cur of thDates) {
+    const dateIso = isoDate(cur);
+    const override = state.slotOverrides[dateIso] || {};
+    if (override.skipped) continue;
+    const idx = countThursdaysFromAnchorBefore(cur);
+    const defaultUnitId = thRotation[idx % thRotation.length];
+    const defaultTheme = DIVISION_DEFAULT_THEME[defaultUnitId] || 't2';
+    const themeId = override.themeId || defaultTheme;
+    slots.push(buildSlot({
+      date: dateIso,
+      channel: 'e5-linkedin',
+      divisionId: defaultUnitId,
+      themeId,
+      isSpotlight: false,
+      isTriggered: false,
+      contentNote: override.note || null,
+      trustLineOverride: override.trustLine || ''
+    }));
+  }
+
+  return slots;
+}
+
+// E5 has no spotlight chooser. Stub returns empty so downstream code keeps working.
+function generateSpotlightSlots(monthIso) {
+  return [];
+}
+
+// Triggered events: from state.triggeredEvents that fall within current month.
+function generateTriggeredSlots(monthIso) {
+  return state.triggeredEvents
+    .filter(e => isoMonth(e.date) === monthIso)
+    .map(e => buildSlot({
+      id: e.id,
+      date: e.date,
+      channel: e.themeId === 't2' ? 'u1-main' : 'u1-main',
+      divisionId: e.divisionId,
+      themeId: e.themeId,
+      isSpotlight: false,
+      isTriggered: true,
+      trustLineOverride: e.trustLine,
+      note: e.note
+    }));
+}
+
+function buildSlot(src) {
+  const theme = THEMES.find(t => t.id === src.themeId);
+  const div = src.divisionId ? DIVISIONS.find(d => d.id === src.divisionId) : null;
+  return {
+    id: src.id || (src.date + '-' + src.channel + '-' + (src.divisionId || 'x') + '-' + src.themeId + '-' + (src.isSpotlight ? 'sp' : 's')),
+    date: src.date,
+    dateObj: parseISO(src.date),
+    channel: src.channel,
+    divisionId: src.divisionId,
+    divisionName: div ? div.name : 'Cross-divisional',
+    divisionAbbr: div ? div.abbr : 'XD',
+    divisionTier: div ? div.tier : null,
+    themeId: src.themeId,
+    themeNum: theme.num,
+    themeName: theme.name,
+    themeBehavior: theme.behavior,
+    themeScope: theme.scope,
+    tagline: theme.tagline,
+    trustLine: src.trustLineOverride || theme.trustLine,
+    u1Way: theme.u1Way,
+    signature: BODY_SIGNATURE,
+    isSpotlight: !!src.isSpotlight,
+    isTriggered: !!src.isTriggered,
+    note: src.note || src.contentNote || null
+  };
+}
+
+function getAllSlotsForMonth(monthIso) {
+  const slots = [
+    ...generateScheduledSlots(monthIso),
+    ...generateSpotlightSlots(monthIso),
+    ...generateTriggeredSlots(monthIso)
+  ];
+  slots.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.themeNum - b.themeNum;
+  });
+  return slots;
+}
+
+function getAllSlotsInWindow() {
+  // Used for theme view: aggregate all 3 months
+  const months = new Set();
+  for (let d = new Date(TODAY); d < WINDOW_END; d.setMonth(d.getMonth()+1)) {
+    months.add(isoMonth(d));
+  }
+  months.add(isoMonth(TODAY));
+  months.add(isoMonth(WINDOW_END));
+  const all = [];
+  for (const mi of months) all.push(...getAllSlotsForMonth(mi));
+  return all;
+}
+
+// Render: month grid
+
+function renderMonthGrid() {
+  const cur = currentMonthDate();
+  document.getElementById('month-label').textContent = fmtMonth(cur);
+
+  // Update quarterly anchor banner based on the current month
+  const anchor = getQuarterlyAnchorFor(cur);
+  document.getElementById('qb-q-tag').textContent = anchor.q;
+  document.getElementById('qb-label').textContent = anchor.label;
+  document.getElementById('qb-desc').textContent = anchor.desc;
+
+  // Weekday header (Mon-Sun)
+  const wdHeader = document.getElementById('weekday-header');
+  const wdLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  wdHeader.innerHTML = wdLabels.map((w, i) => {
+    const weekend = i >= 5 ? 'weekend' : '';
+    return `<div class="wd ${weekend}">${w}</div>`;
+  }).join('');
+
+  // Determine the Monday before-or-equal-to the 1st of the month
+  const first = new Date(cur);
+  const firstDow = first.getDay(); // 0=Sun, 1=Mon
+  const offset = (firstDow + 6) % 7; // days back to Monday
+  const gridStart = addDays(first, -offset);
+
+  // 6 weeks × 7 days = 42 cells (standard month grid)
+  const slots = getAllSlotsForMonth(isoMonth(cur));
+  const slotsByDate = new Map();
+  for (const s of slots) {
+    if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
+    slotsByDate.get(s.date).push(s);
+  }
+
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(gridStart, i);
+    const inMonth = d.getMonth() === cur.getMonth();
+    const isToday = isoDate(d) === isoDate(TODAY);
+    const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+    const inWindow = d >= TODAY && d < WINDOW_END;
+    const classes = [
+      'day-cell',
+      inMonth ? '' : 'other-month',
+      isToday ? 'today' : '',
+      isWeekend ? 'weekend' : ''
+    ].filter(Boolean).join(' ');
+
+    const dateIso = isoDate(d);
+    const daySlots = slotsByDate.get(dateIso) || [];
+    const dayNum = d.getDate();
+
+    let chipsHtml = '';
+    for (const s of daySlots) {
+      const themeOn = state.themes[s.themeId];
+      chipsHtml += renderChip(s, themeOn);
+    }
+
+    const dataAttrs = inMonth && inWindow ? ` data-date="${dateIso}" data-can-add="1"` : '';
+    const hasPosts = daySlots.length > 0;
+    const hasSkipped = (state.slotOverrides[dateIso] || {}).skipped === true;
+    // − button only enables for active posts. Skipped slots show a ghost chip
+    // that the user clicks to restore.
+    const removeDisabled = hasPosts ? '' : 'disabled';
+    const actionsHtml = inMonth && inWindow
+      ? `<div class="day-actions">
+          <button class="day-add" title="Add a post on this day">+</button>
+          <button class="day-remove" title="Remove a post on this day" ${removeDisabled}>−</button>
+        </div>
+        <div class="day-remove-popup" data-popup-date="${dateIso}"></div>`
+      : '';
+
+    // Ghost chip for skipped slot (click to restore)
+    if (inMonth && inWindow && hasSkipped) {
+      const ghost = getOriginalScheduledFor(dateIso);
+      if (ghost) chipsHtml += renderGhostChip(ghost);
+    }
+    html += `<div class="${classes}"${dataAttrs}>
+      ${actionsHtml}
+      <div class="dn">${dayNum}</div>
+      ${chipsHtml}
+    </div>`;
+  }
+  document.getElementById('month-grid').innerHTML = html;
+
+  // Bind cell clicks: cell click opens detail for the first post on that day.
+  document.querySelectorAll('.day-cell[data-can-add]').forEach(cell => {
+    cell.addEventListener('click', (e) => {
+      // Chip, action buttons, and popup all handle their own clicks.
+      if (e.target.closest('.chip')) return;
+      if (e.target.closest('.day-actions')) return;
+      if (e.target.closest('.day-remove-popup')) return;
+
+      const dateIso = cell.dataset.date;
+      const monthIso = isoMonth(currentMonthDate());
+      const allSlots = getAllSlotsForMonth(monthIso);
+      const onThisDay = allSlots.filter(s => s.date === dateIso);
+      if (onThisDay.length === 0) {
+        // Empty day: open add modal
+        openAddPostFlow(dateIso);
+      } else {
+        // Open detail for the first scheduled (U1 Main, non-spotlight, non-triggered)
+        // post on the day; fall back to first available if none.
+        const primary = onThisDay.find(s => !s.isSpotlight && !s.isTriggered) || onThisDay[0];
+        openDetailPanel(primary);
+      }
+    });
+  });
+
+  // Bind chip clicks (specific post detail). Ghost chips have their own handler below.
+  document.querySelectorAll('.chip:not(.chip-ghost)').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sid = chip.dataset.sid;
+      const monthIso = isoMonth(currentMonthDate());
+      const allSlots = getAllSlotsForMonth(monthIso);
+      const slot = allSlots.find(s => s.id === sid);
+      if (slot) openDetailPanel(slot);
+    });
+  });
+
+  // Bind ghost-chip clicks (restore skipped slot)
+  document.querySelectorAll('.chip.chip-ghost').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const d = chip.dataset.restoreDate;
+      if (state.slotOverrides[d]) {
+        delete state.slotOverrides[d].skipped;
+        if (Object.keys(state.slotOverrides[d]).length === 0) delete state.slotOverrides[d];
+      }
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Bind + buttons
+  document.querySelectorAll('.day-actions .day-add').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllRemovePopups();
+      const cell = btn.closest('.day-cell');
+      openAddPostFlow(cell.dataset.date);
+    });
+  });
+
+  // Bind − buttons
+  document.querySelectorAll('.day-actions .day-remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (btn.hasAttribute('disabled')) return;
+      const cell = btn.closest('.day-cell');
+      const popup = cell.querySelector('.day-remove-popup');
+      if (popup.classList.contains('open')) {
+        popup.classList.remove('open');
+      } else {
+        closeAllRemovePopups();
+        openRemovePopup(popup, cell.dataset.date);
+      }
+    });
+  });
+
+  // Stats
+  document.getElementById('stat-count').textContent = String(slots.length);
+  const divs = new Set();
+  for (const s of slots) if (s.divisionId) divs.add(s.divisionId);
+  document.getElementById('stat-divs').textContent = divs.size + ' / 5';
+}
+
+// Returns the slot that WOULD be scheduled for this date if it were not
+// skipped. Used to render a "ghost" chip on days where the user previously
+// skipped a scheduled post, so they can click the ghost to restore.
+function getOriginalScheduledFor(dateIso) {
+  const ov = state.slotOverrides[dateIso];
+  if (!ov || !ov.skipped) return null;
+  // Temporarily clear the skip flag, regenerate the month's scheduled slots,
+  // find the slot for this date, then restore the flag.
+  delete ov.skipped;
+  const monthIso = isoMonth(parseISO(dateIso));
+  const all = generateScheduledSlots(monthIso);
+  ov.skipped = true;
+  return all.find(s => s.date === dateIso) || null;
+}
+
+function renderGhostChip(slot) {
+  const label = slot.divisionId ? slot.divisionAbbr : 'CROSS';
+  return `<div class="chip chip-ghost chip-${slot.themeId}" data-restore-date="${escapeHtml(slot.date)}" title="Skipped: ${escapeHtml(slot.themeName)} for ${escapeHtml(slot.divisionName)}. Click to restore.">
+    <span class="cname">${escapeHtml(label)}</span>
+    <span class="ghost-icon">↺</span>
+  </div>`;
+}
+
+function closeAllRemovePopups() {
+  document.querySelectorAll('.day-remove-popup.open').forEach(p => p.classList.remove('open'));
+}
+
+function openRemovePopup(popupEl, dateIso) {
+  const monthIso = isoMonth(currentMonthDate());
+  const allSlots = getAllSlotsForMonth(monthIso);
+  const onThisDay = allSlots.filter(s => s.date === dateIso);
+
+  if (onThisDay.length === 0) {
+    popupEl.innerHTML = `<div class="rp-title">Nothing to remove</div>`;
+    popupEl.classList.add('open');
+    return;
+  }
+
+  let inner = `<div class="rp-title">Remove which post?</div>`;
+  for (const s of onThisDay) {
+    const cls = s.isTriggered ? 'triggered' : (s.isSpotlight ? 'spotlight' : 'scheduled');
+    const label = `${escapeHtml(s.themeName)}`;
+    if (s.isSpotlight) {
+      inner += `<div class="rp-item ${cls}">
+        <span class="rp-meta">${label}</span>
+        <button title="Adjust via spotlight chooser" disabled>SPOT</button>
+      </div>`;
+    } else if (s.isTriggered) {
+      inner += `<div class="rp-item ${cls}">
+        <span class="rp-meta">${label}</span>
+        <button data-action="remove-triggered" data-id="${escapeHtml(s.id)}">Remove</button>
+      </div>`;
+    } else {
+      inner += `<div class="rp-item ${cls}">
+        <span class="rp-meta">${label}</span>
+        <button data-action="skip-scheduled" data-date="${escapeHtml(s.date)}">Skip</button>
+      </div>`;
+    }
+  }
+  inner += `<div class="rp-hint">Skipped slots show a strikethrough ghost on the calendar. Click the ghost to restore. Spotlight extras (SPOT) are removed via the Spotlight chooser in the sidebar.</div>`;
+
+  popupEl.innerHTML = inner;
+  popupEl.classList.add('open');
+
+  popupEl.querySelectorAll('button[data-action="remove-triggered"]').forEach(b => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeTriggeredEvent(b.dataset.id);
+      closeAllRemovePopups();
+      renderAll();
+    });
+  });
+  popupEl.querySelectorAll('button[data-action="skip-scheduled"]').forEach(b => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const d = b.dataset.date;
+      if (!state.slotOverrides[d]) state.slotOverrides[d] = {};
+      state.slotOverrides[d].skipped = true;
+      saveState();
+      closeAllRemovePopups();
+      renderAll();
+    });
+  });
+}
+
+// Click outside any popup closes them all
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.day-remove-popup')) return;
+  if (e.target.closest('.day-actions .day-remove')) return;
+  closeAllRemovePopups();
+});
+
+function renderChip(slot, themeOn) {
+  const cls = ['chip', 'chip-' + slot.themeId];
+  if (!themeOn) cls.push('dimmed');
+  const spotMark = slot.isSpotlight ? '<span class="csp">SPOT</span>' : '';
+  const trigMark = slot.isTriggered ? '<span class="csp" style="background:white; color:#5D3B7A;">EVT</span>' : '';
+  const label = slot.divisionId ? slot.divisionAbbr : 'CROSS';
+  return `<div class="${cls.join(' ')}" data-sid="${escapeHtml(slot.id)}" title="${escapeHtml(slot.themeName)}">
+    <span class="cname">${escapeHtml(label)}</span>
+    ${spotMark}${trigMark}
+  </div>`;
+}
+
+function getTrustName(letter) {
+  const v = TRUST_VALUES.find(t => t.letter === letter);
+  return v ? v.name : letter;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// Render: theme view
+
+function renderThemeView() {
+  const root = document.getElementById('view-theme');
+  const all = getAllSlotsInWindow();
+  let html = '';
+  for (const t of THEMES) {
+    const tSlots = all.filter(s => s.themeId === t.id);
+    const visible = state.themes[t.id];
+    const dim = visible ? '' : 'dimmed';
+    const behaviorPill = t.behavior === 'triggered'
+      ? '<span class="behavior-pill triggered">EVENT-DRIVEN</span>'
+      : '<span class="behavior-pill">SCHEDULED</span>';
+    html += `<div class="theme-section ${t.id} ${dim}">`;
+    html += `<h2>${escapeHtml(t.name)} ${behaviorPill}</h2>`;
+    html += `<div class="tmeta"><span class="count">${tSlots.length}</span> in 90-day window · scope: <strong>${t.scope === 'cross' ? 'cross-cutting' : 'dimensional'}</strong> · visual tagline: <em>"${escapeHtml(t.tagline)}"</em></div>`;
+    if (tSlots.length === 0) {
+      const emptyMsg = t.behavior === 'triggered'
+        ? 'No events queued yet. Add when a real event lands (use the sidebar buttons).'
+        : 'No posts in the window yet.';
+      html += `<div style="font-size:12.5px; color:var(--mute); padding:8px 0; font-style:italic;">${emptyMsg}</div>`;
+    } else {
+      html += `<div class="dates-grid">`;
+      for (const s of tSlots) {
+        const spotTag = s.isSpotlight ? ' · SPOT' : '';
+        const trigTag = s.isTriggered ? ' · EVENT' : '';
+        html += `<div class="dcard" data-sid="${escapeHtml(s.id)}" style="border-left-color: var(--${s.themeId});">
+          <div class="d">${escapeHtml(fmtDate(s.dateObj))}${spotTag}${trigTag}</div>
+          <div class="dv">${escapeHtml(s.divisionName)} · ${s.channel === 'u1-main' ? 'U1 Main' : 'subdivision page'}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  root.innerHTML = html;
+
+  root.querySelectorAll('.dcard').forEach(card => {
+    card.addEventListener('click', () => {
+      const sid = card.dataset.sid;
+      const all = getAllSlotsInWindow();
+      const slot = all.find(s => s.id === sid);
+      if (slot) {
+        // Jump to that month and open detail
+        state.currentMonth = isoMonth(slot.dateObj);
+        saveState();
+        renderMonthGrid();
+        openDetailPanel(slot);
+      }
+    });
+  });
+}
+
+// DETAIL PANEL
+
+const detailOverlay = document.getElementById('detail-overlay');
+const detailFooter = document.getElementById('detail-footer');
+
+function openDetailPanel(slot) {
+  document.getElementById('dh-title').textContent =
+    slot.themeName;
+  document.getElementById('dh-date').textContent =
+    fmtDate(slot.dateObj) + ' · ' + (slot.channel === 'u1-main' ? 'U1 Main' : slot.divisionName + ' page');
+
+  const body = document.getElementById('detail-body');
+
+  const channelBadge = 'E5 LinkedIn page';
+  const spotBadge = slot.isSpotlight ? ' · <strong style="color:var(--e5-amber);">SPOTLIGHT extra</strong>' : '';
+  const trigBadge = slot.isTriggered ? ' · <strong style="color:var(--t2);">EVENT-TRIGGERED</strong>' : '';
+
+  // Theme editor: scheduled (non-spotlight, non-triggered) slots get a dropdown
+  // so writer can swap T1 for T4 or T5 (or any theme) when project content
+  // is absent for that division. The "default" shown below the dropdown is the
+  // division's baked default, not the current slot theme.
+  const isEditable = !slot.isSpotlight && !slot.isTriggered;
+  let defaultThemeId, alternatives;
+  if (isEditable) {
+    if (slot.divisionId) {
+      defaultThemeId = DIVISION_DEFAULT_THEME[slot.divisionId] || 't1';
+      alternatives = DIVISION_THEME_ALTERNATIVES[slot.divisionId] || [];
+    } else {
+      // Cross-divisional Monday: default alternates T4/T5 by Monday index
+      const monIdx = countMondaysFromAnchorBefore(slot.dateObj);
+      defaultThemeId = (monIdx % 2 === 0) ? 't4' : 't5';
+      alternatives = [(defaultThemeId === 't4') ? 't5' : 't4'];
+    }
+  }
+  const defaultTheme = isEditable ? THEMES.find(t => t.id === defaultThemeId) : null;
+  const defaultLabel = defaultTheme ? defaultTheme.name : '';
+  const divisionLabel = slot.divisionId ? slot.divisionName : 'this Monday cross-divisional slot';
+
+  const alternativesHtml = isEditable && alternatives.length > 0
+    ? `<div class="theme-alternatives">
+        <span class="alt-label">Alternatives:</span>
+        ${alternatives.map(altId => {
+          const altTheme = THEMES.find(t => t.id === altId);
+          const isActive = slot.themeId === altId;
+          return `<button class="alt-chip ${isActive ? 'active' : ''}" data-alt-theme="${altId}" data-date="${escapeHtml(slot.date)}" ${isActive ? 'disabled' : ''}>
+            <span class="dot" style="background:var(--${altId});"></span>${escapeHtml(altTheme.name)}
+          </button>`;
+        }).join('')}
+      </div>`
+    : '';
+
+  const themeDropdownHtml = isEditable
+    ? `<div class="section">
+        <div class="sec-title">Theme assigned · editable for this slot</div>
+        <select id="slot-theme-select" style="width:100%; padding:8px 10px; font-family:inherit; font-size:13px; border:1.5px solid var(--rule); border-radius:4px; background:white;">
+          ${THEMES.map(t => `<option value="${t.id}" ${slot.themeId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (${t.behavior})</option>`).join('')}
+        </select>
+        ${alternativesHtml}
+        <div style="font-size:11px; color:var(--mute); margin-top:8px; line-height:1.45;">
+          Default for ${escapeHtml(divisionLabel)} is <strong>${escapeHtml(defaultLabel)}</strong>. The default does not change when you pick a different theme for this slot. Use "Revert to default" in the footer to return to it.
+        </div>
+      </div>`
+    : '';
+
+  // Content note: optional topic / angle / project name for this specific slot
+  const noteFieldHtml = isEditable
+    ? `<div class="section">
+        <div class="sec-title">Content note · what this specific post covers</div>
+        <textarea id="slot-note-input" rows="2" style="width:100%; padding:8px 10px; font-family:inherit; font-size:13px; border:1.5px solid var(--rule); border-radius:4px; resize:vertical; min-height:50px;" placeholder="e.g., ${escapeHtml(getModalNoteExample(slot.themeId, slot.divisionId))}">${escapeHtml(slot.note || '')}</textarea>
+      </div>`
+    : (slot.note
+      ? `<div class="section">
+          <div class="sec-title">${slot.isTriggered ? 'Event note' : 'Content note'}</div>
+          <div class="sec-content italic">${escapeHtml(slot.note)}</div>
+        </div>`
+      : '');
+
+  body.innerHTML = `
+    <div class="section">
+      <div class="theme-strip" style="background: var(--${slot.themeId});">
+        <span>${escapeHtml(slot.themeName)}</span>
+        <span style="margin-left:auto; font-size:10px; letter-spacing:0.16em; text-transform:uppercase; opacity:0.85;">
+          ${slot.themeBehavior}
+        </span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Channel + division</div>
+      <div class="sec-content">
+        ${escapeHtml(channelBadge)}${spotBadge}${trigBadge}<br/>
+        <strong>${escapeHtml(slot.divisionName)}</strong>${slot.divisionTier ? ' · <span style="color:var(--mute);">' + escapeHtml(slot.divisionTier) + ' tier</span>' : ' · <span style="color:var(--mute);">cross-divisional</span>'}
+      </div>
+    </div>
+
+    ${themeDropdownHtml}
+
+    ${noteFieldHtml}
+
+    <div class="section">
+      <div class="sec-title">Visual surface tagline</div>
+      <div class="sec-content italic">"${escapeHtml(slot.tagline)}"</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Body close (locked)</div>
+      <div class="body-close-quote">"${escapeHtml(slot.signature)}"</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Hashtag taxonomy</div>
+      <div class="sec-content" style="color:var(--mute); font-size:12px; line-height:1.5;">Full hashtag system + worked examples across the 5 buyer-entry pillars — separate Marketing deliverable post-strategy-lock. Each post will carry the agreed hashtag set when the taxonomy lands.</div>
+    </div>
+  `;
+
+  // Wire up live editing for scheduled slots
+  if (isEditable) {
+    const dateIso = slot.date;
+    const setTheme = (newThemeId) => {
+      if (!state.slotOverrides[dateIso]) state.slotOverrides[dateIso] = {};
+      state.slotOverrides[dateIso].themeId = newThemeId;
+      saveState();
+      renderMonthGrid();
+      const updated = getAllSlotsForMonth(isoMonth(currentMonthDate())).find(s => s.date === dateIso && !s.isSpotlight && !s.isTriggered);
+      if (updated) openDetailPanel(updated);
+    };
+    document.getElementById('slot-theme-select').addEventListener('change', (e) => {
+      setTheme(e.target.value);
+    });
+    document.querySelectorAll('.theme-alternatives .alt-chip').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (btn.hasAttribute('disabled')) return;
+        setTheme(btn.dataset.altTheme);
+      });
+    });
+    document.getElementById('slot-note-input').addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (!state.slotOverrides[dateIso]) state.slotOverrides[dateIso] = {};
+      state.slotOverrides[dateIso].note = val;
+      saveState();
+    });
+    const trustInput = document.getElementById('slot-trust-input');
+    if (trustInput) {
+      trustInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (!state.slotOverrides[dateIso]) state.slotOverrides[dateIso] = {};
+        state.slotOverrides[dateIso].trustLine = val;
+        saveState();
+      });
+    }
+  }
+
+  // Footer actions
+  if (slot.isTriggered) {
+    detailFooter.innerHTML = `
+      <button id="edit-triggered" data-id="${escapeHtml(slot.id)}">Edit event</button>
+      <button class="danger" id="remove-triggered" data-id="${escapeHtml(slot.id)}">Remove</button>
+    `;
+    document.getElementById('edit-triggered').addEventListener('click', () => {
+      closeDetailPanel();
+      openEditTriggeredEvent(slot.id);
+    });
+    document.getElementById('remove-triggered').addEventListener('click', () => {
+      removeTriggeredEvent(slot.id);
+      closeDetailPanel();
+      renderAll();
+    });
+  } else if (isEditable) {
+    detailFooter.innerHTML = `
+      <button id="slot-revert" data-date="${escapeHtml(slot.date)}">Revert to default</button>
+      <button id="detail-close-2">Close</button>
+    `;
+    document.getElementById('slot-revert').addEventListener('click', () => {
+      const d = document.getElementById('slot-revert').dataset.date;
+      delete state.slotOverrides[d];
+      saveState();
+      renderMonthGrid();
+      const updated = getAllSlotsForMonth(isoMonth(currentMonthDate())).find(s => s.date === d && !s.isSpotlight && !s.isTriggered);
+      if (updated) openDetailPanel(updated);
+    });
+    document.getElementById('detail-close-2').addEventListener('click', closeDetailPanel);
+  } else {
+    detailFooter.innerHTML = `<button id="detail-close-2">Close</button>`;
+    document.getElementById('detail-close-2').addEventListener('click', closeDetailPanel);
+  }
+
+  detailOverlay.classList.add('open');
+}
+function closeDetailPanel() { detailOverlay.classList.remove('open'); }
+document.getElementById('detail-close').addEventListener('click', closeDetailPanel);
+
+// Modals: add Execution Proof, Industry Voice, generic add
+
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalBody = document.getElementById('modal-body');
+const modalTitle = document.getElementById('modal-title');
+const modalSub = document.getElementById('modal-sub');
+const modalSave = document.getElementById('modal-save');
+
+let modalMode = null; // 'career' | 'u1way' | 'generic'
+let modalEditId = null;
+let modalState = null;
+
+function openModal({ mode, prefilledDate = null, editEvent = null }) {
+  modalMode = mode;
+  modalEditId = editEvent ? editEvent.id : null;
+  const today = isoDate(TODAY);
+  let initialThemeId;
+  if (mode === 'execution') initialThemeId = 't6';
+  else if (mode === 'industry') initialThemeId = 't7';
+  else initialThemeId = 't1';
+  const initialTheme = THEMES.find(t => t.id === initialThemeId);
+  modalState = editEvent ? structuredClone(editEvent) : {
+    date: prefilledDate || today,
+    divisionId: '',
+    trustLine: initialTheme.trustLine || '',
+    note: '',
+    themeId: initialThemeId
+  };
+
+  if (mode === 'execution') {
+    modalTitle.textContent = editEvent ? 'Edit Execution Proof post' : 'Add Execution Proof post';
+    modalSub.textContent = 'Theme 6 · triggered · project milestone or contract signed';
+  } else if (mode === 'industry') {
+    modalTitle.textContent = editEvent ? 'Edit Industry Voice post' : 'Add Industry Voice post';
+    modalSub.textContent = 'Theme 7 · triggered · industry news or partner announcement';
+  } else {
+    modalTitle.textContent = 'Add custom post';
+    modalSub.textContent = 'Free-form scheduled post';
+  }
+
+  modalSave.textContent = editEvent ? 'Save changes' : 'Add to calendar';
+  renderModalBody();
+  modalBackdrop.classList.add('open');
+}
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+  modalMode = null; modalEditId = null; modalState = null;
+}
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', (e) => {
+  if (e.target === modalBackdrop) closeModal();
+});
+
+// Illustrative example for the "what this post covers" field, tailored to the
+// (theme, pillar) pair so users don't see a Financial Incentive example when
+// they're writing an Operational Economics post. Shape-illustrative only; no
+// real client names, no specific commercial commitments.
+const MODAL_NOTE_EXAMPLES = {
+  t1: { // Financial Incentive (scheduled)
+    financial:     'NEVI / IRA funding capture math for a DCFC site decision',
+    environmental: 'Funding-and-environmental stack — incentive layered with net-zero milestone',
+    competitive:   'Incentive-driven first-mover advantage for a DCFC corridor',
+    regulatory:    'State + federal incentive alignment for a DCFC compliance window',
+    operational:   'Funding capture impact on DCFC site ROI',
+    '':            'Pick a pillar to see a Financial Incentive example'
+  },
+  t2: { // Environmental Drive (scheduled)
+    financial:     'Net-zero milestone unlocking incentive financing',
+    environmental: 'Net-zero transition milestone for a DCFC corridor',
+    competitive:   'Sustainability claim turned into a DCFC differentiator',
+    regulatory:    'Environmental compliance for a DCFC siting decision',
+    operational:   'Renewable-sourced DCFC site economics',
+    '':            'Pick a pillar to see an Environmental Drive example'
+  },
+  t3: { // Competitive Edge (scheduled)
+    financial:     'Incentive-led competitive positioning vs network operators',
+    environmental: 'Environmental positioning vs ChargePoint / EVgo on a corridor',
+    competitive:   'First-mover DCFC siting near a fleet hub',
+    regulatory:    'Compliance speed as a competitive advantage',
+    operational:   'Uptime SLA differentiation in a DCFC bid',
+    '':            'Pick a pillar to see a Competitive Edge example'
+  },
+  t4: { // Regulatory Compliance (scheduled)
+    financial:     'Regulatory window driving incentive capture timing',
+    environmental: 'Environmental mandate driving DCFC siting',
+    competitive:   'Compliance-driven first-mover positioning',
+    regulatory:    'Federal Buy-American rule applied to a DCFC build',
+    operational:   'Interconnection compliance and utility lead times',
+    '':            'Pick a pillar to see a Regulatory Compliance example'
+  },
+  t5: { // Operational Economics (scheduled)
+    financial:     'TCO math with incentive layer for a DCFC site',
+    environmental: 'Operational economics of a net-zero DCFC site',
+    competitive:   'Uptime + economics differentiation vs network operators',
+    regulatory:    'Compliance cost folded into operational economics',
+    operational:   'Charger uptime SLA, utility interconnection lead times, ROI math',
+    '':            'Pick a pillar to see an Operational Economics example'
+  },
+  t6: { // Execution Proof (triggered, cross)
+    financial:     'DCFC site commissioned with NEVI funding capture confirmed',
+    environmental: 'Net-zero-sourced DCFC site live and operational',
+    competitive:   'DCFC site live near a fleet operator hub — competitive proof',
+    regulatory:    'Mandate-driven DCFC site commissioned within compliance window',
+    operational:   'DCFC site live with utility interconnection completed on schedule',
+    '':            'Pick a pillar to see a relevant proof example'
+  },
+  t7: { // Industry Voice (triggered, cross)
+    financial:     'NEVI state RFP opens — incentive capture opportunity for fleet operators',
+    environmental: 'Net-zero policy update — implications for fleet electrification',
+    competitive:   'ACT Expo coverage — DCFC operator partner moves',
+    regulatory:    'Federal Buy-American rule update for charging infrastructure',
+    operational:   'Fleet TCO study released — DCFC charger uptime data',
+    '':            'Pick a pillar to see a relevant industry signal'
+  }
+};
+function getModalNoteExample(themeId, pillarId) {
+  const themeMap = MODAL_NOTE_EXAMPLES[themeId] || {};
+  return themeMap[pillarId || ''] || themeMap[''] || 'Free-form note for this post';
+}
+
+function renderModalBody() {
+  const eligibleDivs = getEligibleDivisions(modalMode);
+  const themeOptions = modalMode === 'generic'
+    ? THEMES.filter(t => t.behavior === 'scheduled').map(t => `<option value="${t.id}" ${modalState.themeId === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')
+    : '';
+  const themeFieldHtml = modalMode === 'generic'
+    ? `<div class="field"><label class="fl">Theme</label><select id="m-theme">${themeOptions}</select></div>`
+    : '';
+
+  modalBody.innerHTML = `
+    <div class="field">
+      <label class="fl" for="m-date">Date</label>
+      <input type="date" id="m-date" value="${modalState.date}" min="${isoDate(TODAY)}" />
+    </div>
+    ${themeFieldHtml}
+    <div class="field">
+      <label class="fl" for="m-div">Pillar</label>
+      <select id="m-div">
+        <option value="">(pick pillar)</option>
+        ${eligibleDivs.map(d => `<option value="${d.id}" ${modalState.divisionId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label class="fl" for="m-note">Event note</label>
+      <textarea id="m-note" placeholder="e.g., ${escapeHtml(getModalNoteExample(modalState.themeId, modalState.divisionId))}">${escapeHtml(modalState.note || '')}</textarea>
+    </div>
+    <input type="hidden" id="m-trustline" value="" />
+    <div class="validation" id="m-validation"></div>
+  `;
+
+  function refreshNotePlaceholder() {
+    const el = document.getElementById('m-note');
+    if (el) el.setAttribute('placeholder', 'e.g., ' + getModalNoteExample(modalState.themeId, modalState.divisionId));
+  }
+
+  document.getElementById('m-date').addEventListener('change', e => { modalState.date = e.target.value; });
+  document.getElementById('m-div').addEventListener('change', e => {
+    modalState.divisionId = e.target.value;
+    refreshNotePlaceholder();
+  });
+  document.getElementById('m-note').addEventListener('input', e => { modalState.note = e.target.value; });
+  document.getElementById('m-trustline').addEventListener('input', e => { modalState.trustLine = e.target.value; });
+  if (document.getElementById('m-theme')) {
+    document.getElementById('m-theme').addEventListener('change', e => {
+      modalState.themeId = e.target.value;
+      // When theme changes, refresh the TRUST line default unless user already customised
+      const newTheme = THEMES.find(t => t.id === e.target.value);
+      modalState.trustLine = newTheme.trustLine;
+      document.getElementById('m-trustline').value = newTheme.trustLine;
+      refreshNotePlaceholder();
+    });
+  }
+}
+
+function getEligibleDivisions(mode) {
+  // E5 has no tier framework; all 5 buyer-entry dimensions accept any trigger.
+  return DIVISIONS;
+}
+
+modalSave.addEventListener('click', () => {
+  if (!modalState) return;
+  const validation = document.getElementById('m-validation');
+
+  if (!modalState.date) {
+    validation.textContent = 'Pick a date.';
+    validation.classList.add('show');
+    return;
+  }
+  if (!modalState.divisionId) {
+    validation.textContent = 'Pick a division.';
+    validation.classList.add('show');
+    return;
+  }
+  // Tier validation
+  const div = DIVISIONS.find(d => d.id === modalState.divisionId);
+  if (modalMode === 'career' && !CAREER_ELIGIBLE_TIERS.includes(div.tier)) {
+    validation.textContent = 'Career Arc applies to mature-tier divisions only (Wireline, Wireless, Power Delivery, Water).';
+    validation.classList.add('show');
+    return;
+  }
+
+  const event = {
+    id: modalEditId || ('e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+    date: modalState.date,
+    themeId: modalState.themeId,
+    divisionId: modalState.divisionId,
+    trustLine: modalState.trustLine || '',
+    note: modalState.note || ''
+  };
+
+  if (modalEditId) {
+    const idx = state.triggeredEvents.findIndex(e => e.id === modalEditId);
+    if (idx >= 0) state.triggeredEvents[idx] = event;
+  } else {
+    state.triggeredEvents.push(event);
+  }
+
+  // Navigate to event's month
+  state.currentMonth = isoMonth(event.date);
+  saveState();
+  closeModal();
+  renderAll();
+});
+
+function openEditTriggeredEvent(id) {
+  const evt = state.triggeredEvents.find(e => e.id === id);
+  if (!evt) return;
+  let mode;
+  if (evt.themeId === 't1') mode = 'project';
+  else if (evt.themeId === 't2') mode = 'career';
+  else if (evt.themeId === 't3') mode = 'u1way';
+  else mode = 'generic';
+  openModal({ mode, editEvent: evt });
+}
+function removeTriggeredEvent(id) {
+  state.triggeredEvents = state.triggeredEvents.filter(e => e.id !== id);
+  saveState();
+}
+
+function openAddPostFlow(dateIso) {
+  // Generic post add for an empty cell
+  openModal({ mode: 'generic', prefilledDate: dateIso });
+}
+
+// Sidebar: triggered queue, theme filter, division selects
+
+function renderTriggeredList() {
+  const root = document.getElementById('triggered-list');
+  if (state.triggeredEvents.length === 0) {
+    root.innerHTML = `<div class="triggered-list-empty">No triggered events yet.</div>`;
+    return;
+  }
+  const sorted = [...state.triggeredEvents].sort((a, b) => a.date < b.date ? -1 : 1);
+  root.innerHTML = sorted.map(e => {
+    const theme = THEMES.find(t => t.id === e.themeId);
+    const div = DIVISIONS.find(d => d.id === e.divisionId);
+    const color = `var(--${e.themeId})`;
+    return `<div class="triggered-item" data-id="${escapeHtml(e.id)}" style="border-left-color:${color};">
+      <span class="date">${escapeHtml(fmtDateShort(parseISO(e.date)))}</span>
+      <span class="meta">${escapeHtml(theme.name)}</span>
+      <button class="remove" data-id="${escapeHtml(e.id)}" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+
+  root.querySelectorAll('.triggered-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove')) return;
+      openEditTriggeredEvent(item.dataset.id);
+    });
+  });
+  root.querySelectorAll('.remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeTriggeredEvent(btn.dataset.id);
+      renderAll();
+    });
+  });
+
+  document.getElementById('stat-trig').textContent = String(state.triggeredEvents.length);
+}
+
+function populateDivisionSelects() {
+  // E5 has no spotlight chooser; stub kept for shared-code compatibility.
+}
+
+function renderThemeFilter() {
+  const root = document.getElementById('theme-list');
+  root.innerHTML = THEMES.map(t => {
+    const checked = state.themes[t.id] ? 'checked' : '';
+    const behavior = t.behavior === 'triggered'
+      ? '<span class="behavior-tag triggered">EVENT</span>'
+      : '<span class="behavior-tag">SCHED</span>';
+    return `<label class="theme-check">
+      <input type="checkbox" data-theme-id="${t.id}" ${checked} />
+      <span class="theme-dot" style="background:var(--${t.id});"></span>
+      <span>${escapeHtml(t.name)}</span>
+      ${behavior}
+    </label>`;
+  }).join('');
+
+  root.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      state.themes[e.target.dataset.themeId] = e.target.checked;
+      saveState();
+      renderMonthGrid();
+      renderThemeView();
+    });
+  });
+}
+
+// CONTROLS BIND
+
+function bindControls() {
+  document.getElementById('prev-month').addEventListener('click', () => {
+    const cur = currentMonthDate();
+    cur.setMonth(cur.getMonth() - 1);
+    state.currentMonth = isoMonth(cur);
+    saveState();
+    renderMonthGrid();
+  });
+  document.getElementById('next-month').addEventListener('click', () => {
+    const cur = currentMonthDate();
+    cur.setMonth(cur.getMonth() + 1);
+    state.currentMonth = isoMonth(cur);
+    saveState();
+    renderMonthGrid();
+  });
+
+  document.querySelectorAll('.view-toggle button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const v = e.target.dataset.view;
+      setView(v);
+    });
+  });
+
+  document.getElementById('add-execution-btn').addEventListener('click', () => openModal({ mode: 'execution' }));
+  document.getElementById('add-industry-btn').addEventListener('click', () => openModal({ mode: 'industry' }));
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!confirm('Reset all selections and triggered events?')) return;
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    populateDivisionSelects();
+    renderThemeFilter();
+    setView(state.view);
+    renderAll();
+  });
+
+  // Export state to JSON file
+  document.getElementById('export-btn').addEventListener('click', () => {
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `u1-calendar-state-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // Import state from JSON file
+  document.getElementById('import-btn').addEventListener('click', () => {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const imported = JSON.parse(evt.target.result);
+        if (!confirm('Replace current state with imported JSON? Your current selections will be overwritten.')) {
+          e.target.value = '';
+          return;
+        }
+        state = { ...structuredClone(DEFAULT_STATE), ...imported };
+        if (!Array.isArray(state.triggeredEvents)) state.triggeredEvents = [];
+        if (typeof state.slotOverrides !== 'object' || state.slotOverrides === null) state.slotOverrides = {};
+        saveState();
+        populateDivisionSelects();
+        renderThemeFilter();
+        setView(state.view);
+        renderAll();
+      } catch (err) {
+        alert('Import failed: invalid JSON. ' + err.message);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+}
+
+function setView(v) {
+  state.view = v;
+  saveState();
+  document.querySelectorAll('.view-toggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === v);
+  });
+  document.getElementById('view-grid').classList.toggle('active', v === 'grid');
+  document.getElementById('view-theme').classList.toggle('active', v === 'theme');
+  if (v === 'theme') renderThemeView();
+}
+
+// STATS
+
+function renderStats() {
+  document.getElementById('stat-window').textContent = fmtDateShort(TODAY) + ' → ' + fmtDateShort(WINDOW_END);
+
+  // E5 has no spotlight warning indicator.
+
+  document.getElementById('stat-trig').textContent = String(state.triggeredEvents.length);
+
+  // Per-subdivision tally + theme distribution for the displayed month
+  const monthIso = isoMonth(currentMonthDate());
+  const allSlots = getAllSlotsForMonth(monthIso);
+
+  // Unit tally (count posts per unit this month; include 0 for missing).
+  // Units flagged with activation gates in BRAND_CONFIG render with a "paused"
+  // label instead of a "0" miss when the displayed month is within the gate.
+  const divCount = new Map();
+  for (const d of DIVISIONS) divCount.set(d.id, 0);
+  for (const s of allSlots) {
+    if (s.divisionId && divCount.has(s.divisionId)) {
+      divCount.set(s.divisionId, divCount.get(s.divisionId) + 1);
+    }
+  }
+  const monthsFromAnchor = monthOffset(monthIso, TODAY_MONTH_ISO);
+  const pausedUnits = getUnitsPausedForMonth(monthsFromAnchor);
+  const pausedLabelByUnit = new Map();
+  for (const gate of (BRAND_CONFIG.activationGates || [])) {
+    if (pausedUnits.has(gate.unitId)) pausedLabelByUnit.set(gate.unitId, gate.label);
+  }
+  const subdivisionTallyHtml = DIVISIONS.map(d => {
+    const n = divCount.get(d.id);
+    if (pausedUnits.has(d.id) && n === 0) {
+      const label = pausedLabelByUnit.get(d.id) || 'paused';
+      return `<div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: var(--ink-soft);">${escapeHtml(d.name)}</span>
+        <span style="color: var(--amber); font-weight: 600; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;">${escapeHtml(label)}</span>
+      </div>`;
+    }
+    const ok = n >= 1;
+    const colour = ok ? 'var(--green)' : 'var(--mute)';
+    const weight = ok ? '700' : '500';
+    const mark = ok ? '✓' : '·';
+    return `<div style="display: flex; justify-content: space-between; align-items: center;">
+      <span style="color: var(--ink-soft);">${escapeHtml(d.name)}</span>
+      <span style="color: ${colour}; font-weight: ${weight}; font-variant-numeric: tabular-nums;">${mark} ${n}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('subdivision-tally').innerHTML = subdivisionTallyHtml;
+
+  // Update the hint above the tally to reflect any active activation gates.
+  const tallyHint = document.getElementById('subdivision-tally-hint');
+  if (tallyHint) {
+    const totalUnits = DIVISIONS.length;
+    const activeUnits = totalUnits - pausedUnits.size;
+    if (pausedUnits.size > 0) {
+      const pausedNames = Array.from(pausedUnits)
+        .map(id => DIVISIONS.find(d => d.id === id)?.name)
+        .filter(Boolean)
+        .join(', ');
+      tallyHint.textContent = `${activeUnits} of ${totalUnits} in rotation this month. ${pausedNames} paused during activation.`;
+    } else {
+      // Count dimensions actually covered (got at least 1 post this month).
+      // Partial anchor months may show fewer than the rotation total because
+      // the Tue/Thu cadence cycles across weeks, not within one short month.
+      let coveredCount = 0;
+      for (const d of DIVISIONS) {
+        if ((divCount.get(d.id) || 0) >= 1) coveredCount++;
+      }
+      if (coveredCount === totalUnits) {
+        tallyHint.textContent = `All ${totalUnits} pillars covered this month.`;
+      } else {
+        tallyHint.textContent = `${coveredCount} of ${totalUnits} pillars covered this month. Remaining pillars surface as the rotation cycles into next month.`;
+      }
+    }
+  }
+
+  // Theme distribution this month
+  const themeCount = new Map();
+  for (const t of THEMES) themeCount.set(t.id, 0);
+  for (const s of allSlots) {
+    if (themeCount.has(s.themeId)) {
+      themeCount.set(s.themeId, themeCount.get(s.themeId) + 1);
+    }
+  }
+  const renderThemeRow = (t) => {
+    const n = themeCount.get(t.id);
+    return `<div style="display: flex; justify-content: space-between; align-items: center;">
+      <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 2px; background: var(--${t.id});"></span><span style="color: var(--ink-soft);">${escapeHtml(t.name)}</span></span>
+      <span style="color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums;">${n}</span>
+    </div>`;
+  };
+  const scheduledThemes = THEMES.filter(t => t.behavior === 'scheduled');
+  const triggeredThemes = THEMES.filter(t => t.behavior === 'triggered');
+  const triggeredHeader = `<div style="font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em; margin: 10px 0 4px 0;">Event-triggered (post when proof or news lands)</div>`;
+  const themeDistHtml = scheduledThemes.map(renderThemeRow).join('')
+    + (triggeredThemes.length > 0 ? triggeredHeader + triggeredThemes.map(renderThemeRow).join('') : '');
+  document.getElementById('theme-distribution').innerHTML = themeDistHtml;
+}
+
+// MAIN RENDER
+
+function renderAll() {
+  renderStats();
+  renderTriggeredList();
+  renderMonthGrid();
+  renderThemeView();
+}
+
+// INIT
+
+if (!state.currentMonth) state.currentMonth = TODAY_MONTH_ISO;
+populateDivisionSelects();
+renderThemeFilter();
+bindControls();
+setView(state.view);
+renderAll();
+</script>
+
+</body>
+</html>
